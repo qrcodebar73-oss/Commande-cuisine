@@ -151,12 +151,35 @@ function sendDirect() {
   historyDB[tbl].push({ time: time, items: [...cart] });
   localStorage.setItem('resto_hist', JSON.stringify(historyDB));
 
-  let t = "================================\n      " + tbl.toUpperCase() + "  (" + time + ")\n================================\n\n";
+  const BIG = "\x1D\x21\x11";
+  const MED = "\x1D\x21\x01";
+  const NORM = "\x1D\x21\x00";
+
+  let t = NORM + "================================\n";
+  t += BIG + " " + tbl.toUpperCase() + "\n";
+  t += NORM + " Heure : " + time + "\n";
+  t += "================================\n\n";
+
   cart.forEach(x => {
-    t += "1x " + x.d.toUpperCase() + "\n" + (x.c ? "   >>> " + x.c + " <<<\n" : "") + (x.n ? "   NOTE: " + x.n.toUpperCase() + "\n" : "") + "--------------------------------\n";
+    t += MED + "1x " + x.d.toUpperCase() + "\n";
+    if (x.c) t += BIG + " > " + x.c + "\n";
+    if (x.n) t += MED + " NOTE: " + x.n.toUpperCase() + "\n";
+    t += NORM + "--------------------------------\n";
   });
-  window.location.href = "rawbt:" + encodeURIComponent(t + "\n\n");
+  t += "\n\n";
+
+  const ws = new WebSocket("ws://localhost:40213/");
+  ws.onopen = function() {
+    ws.send(t);
+    ws.close();
+  };
+  ws.onerror = function() {
+    window.location.href = "rawbt:" + encodeURIComponent(t);
+  };
+
   cart = []; renderCart();
+}
+
 }
 function switchTab(t) {
   document.getElementById('view-cmd').style.display = t === 'cmd' ? 'block' : 'none';
