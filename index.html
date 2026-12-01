@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Commandes Cuisine</title>
+<style>
+body { font-family: sans-serif; margin: 0; padding: 10px; background: #f0f2f5; color: #222; }
+.tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.tab-btn { flex: 1; padding: 10px; font-size: 0.95rem; font-weight: bold; border: none; border-radius: 8px; background: #dce1e7; color: #333; }
+.tab-btn.active { background: #1e3799; color: #fff; }
+.box { background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+select, input { width: 100%; padding: 9px; font-size: 1.05rem; margin-top: 4px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; }
+
+/* BARRE DÉFILANTE DES CATÉGORIES */
+.cat-bar { display: flex; overflow-x: auto; gap: 8px; padding: 8px 0; position: sticky; top: 0; background: #f0f2f5; z-index: 20; scrollbar-width: none; }
+.cat-bar::-webkit-scrollbar { display: none; }
+.cat-pill { flex: 0 0 auto; padding: 10px 14px; border-radius: 20px; border: none; font-weight: bold; font-size: 0.9rem; background: #fff; color: #333; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+.cat-pill.active { background: #1e3799; color: #fff; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+button.dish { border: none; border-radius: 8px; font-weight: bold; padding: 18px 8px; font-size: 1rem; color: #fff; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+button.dish:active { transform: scale(0.97); }
+.c-tapas { background: #16a085; }
+.c-burger { background: #d35400; }
+.c-viande { background: #c0392b; }
+.c-enfant { background: #8e44ad; }
+.c-risotto { background: #2980b9; }
+.c-fromage { background: #f39c12; }
+.c-dessert { background: #6c5ce7; }
+.c-glace { background: #0097e6; }
+
+.btn-msg { width: 100%; margin-top: 8px; background: #34495e; color: #fff; border: none; border-radius: 8px; padding: 11px; font-size: 0.95rem; font-weight: bold; }
+.btn-print { width: 100%; margin-top: 8px; background: #27ae60; color: #fff; border: none; border-radius: 8px; padding: 14px; font-size: 1.1rem; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+.item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 0.95rem; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 1000; }
+.modal-box { background: #fff; padding: 15px; border-radius: 10px; width: 88%; max-width: 380px; }
+.btn-c { background: #f1f2f6; color: #1e3799; border: 2px solid #1e3799; border-radius: 8px; padding: 12px; font-size: 1rem; font-weight: bold; }
+.hist-card { background: #fff; padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid #27ae60; }
+.btn-clear { background: #e74c3c; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab-btn active" id="t-cmd" onclick="switchTab('cmd')">📝 Commande</button>
+  <button class="tab-btn" id="t-hist" onclick="switchTab('hist')">📋 Historique Tables</button>
+</div>
+
+<div id="view-cmd">
+  <div class="box"><b>TABLE :</b><select id="tbl"></select></div>
+  
+  <div class="box" style="border: 2px solid #27ae60;">
+    <b>Panier en cours :</b>
+    <div id="list" style="margin-top:5px;">Vide</div>
+    <button type="button" class="btn-msg" onclick="addFreeMsg()">✍️ + Message libre cuisine</button>
+    <button type="button" class="btn-print" onclick="sendDirect()">🖨️ ENVOYER EN CUISINE</button>
+  </div>
+
+  <!-- BARRE DE CATÉGORIES DÉFILANTE -->
+  <div class="cat-bar" id="cat-bar"></div>
+
+  <!-- PLATS DE LA CATÉGORIE SÉLECTIONNÉE -->
+  <div id="dishes-zone" class="grid" style="margin-bottom: 80px;"></div>
+</div>
+
+<div id="view-hist" style="display:none; margin-bottom: 80px;"><div id="hist-container">Aucune commande</div></div>
+
+<div id="mod" class="modal">
+  <div class="modal-box">
+    <h3 id="mTitle" style="margin-top:0; font-size:1.2rem;">Plat</h3>
+    <div class="grid" style="margin-bottom:10px;">
+      <button type="button" class="btn-c" onclick="confirmCuisson('BLEU')">BLEU</button>
+      <button type="button" class="btn-c" onclick="confirmCuisson('SAIGNANT')">SAIGNANT</button>
+      <button type="button" class="btn-c" onclick="confirmCuisson('À POINT')">À POINT</button>
+      <button type="button" class="btn-c" onclick="confirmCuisson('BIEN CUIT')">BIEN CUIT</button>
+      <button type="button" class="btn-c" onclick="confirmCuisson('ROSÉ')">ROSÉ</button>
+      <button type="button" class="btn-c" onclick="confirmCuisson('VÉGÉ')">VÉGÉ</button>
+    </div>
+    <input type="text" id="note" placeholder="Note cuisson / burger (ex: sans oignon...)">
+    <button type="button" onclick="closeM()" style="width:100%;padding:12px;margin-top:10px;background:#ccc;border:none;border-radius:8px;font-weight:bold;">Annuler</button>
+  </div>
+</div>
+
+<script>
+function addFreeMsg() {
+  const m = prompt("Message pour la cuisine (ex: Sans guacamole, Sans fromage, À suivre...) :");
+  if (m && m.trim()) {
+    cart.push({ d: "NOTE : " + m.trim(), c: '', n: '' });
+    renderCart();
+  }
+}
+</script>
+<script>
+const tblSelect = document.getElementById('tbl');
+for(let i=1; i<=20; i++) tblSelect.innerHTML += `<option value="Table ${i}">Table ${i}</option>`;
+tblSelect.innerHTML += `<option value="À EMPORTER">À EMPORTER</option>`;
+
+const MENU = [
+  { cat: "Tapas", css: "c-tapas", items: [{n:"Planche Apéro"}, {n:"Oeuf Cocotte Beaufort"}, {n:"Poutine du QR"}, {n:"Cassolette Escargots"}, {n:"Samoussa Houmous"}, {n:"Mi-cuit Thon Mariné"}, {n:"Tataki de Boeuf"}, {n:"Papas Fritas"}, {n:"Assiette Fromage"}]},
+  { cat: "Burgers", css: "c-burger", items: [{n:"Burger Savoyard", c:true}, {n:"Californian Burger", c:true}, {n:"Le Tomm'Morello", c:true}]},
+  { cat: "Viandes", css: "c-viande", items: [{n:"Mijoté de Boeuf"}, {n:"Faux-Filet de Boeuf", c:true}, {n:"Magret de Canard", c:true}]},
+  { cat: "Menu Enfant", css: "c-enfant", items: [{n:"Enfant: Steak Haché Frites"}, {n:"Enfant: Mini-Tartiflette"}]},
+  { cat: "Risottos", css: "c-risotto", items: [{n:"Risotto Poulet Yakitori"}, {n:"Risotto Saint-Jacques"}, {n:"Risotto Végé"}]},
+  { cat: "Spécialités Fromagères", css: "c-fromage", items: [{n:"Welsh Classique"}, {n:"Welsh des Alpes"}, {n:"Tartiflette"}, {n:"Boîte Chaude des Alpes"}]},
+  { cat: "Desserts", css: "c-dessert", items: [{n:"Brioche Perdue"}, {n:"Brownie"}, {n:"Verrine Citron Meringuée"}, {n:"Profiteroles"}, {n:"Café Gourmand"}]},
+  { cat: "Glaces", css: "c-glace", items: [{n:"Dame Blanche"}, {n:"Chocolat Liégeois"}, {n:"Coupe Fraise Pistache"}, {n:"Coupe Colonel"}, {n:"Boule(s) de Glace"}]}
+];
+
+let activeCat = 0, curDish = '', cart = [], historyDB = JSON.parse(localStorage.getItem('resto_hist') || '{}');
+
+function renderMenu() {
+  const bar = document.getElementById('cat-bar');
+  bar.innerHTML = MENU.map((g, idx) => `<button type="button" class="cat-pill ${idx === activeCat ? 'active' : ''}" onclick="selectCat(${idx})">${g.cat}</button>`).join('');
+  
+  const group = MENU[activeCat];
+  const zone = document.getElementById('dishes-zone');
+  zone.innerHTML = group.items.map(it => `<button type="button" class="dish ${group.css}" onclick="tapDish('${it.n.replace(/'/g, "\\'")}', ${!!it.c})">${it.n}</button>`).join('');
+}
+
+function selectCat(idx) { activeCat = idx; renderMenu(); }
+
+function tapDish(name, hasC) {
+  if (!hasC) {
+    cart.push({ d: name, c: '', n: '' });
+    renderCart();
+    return;
+  }
+  curDish = name;
+  document.getElementById('mTitle').innerText = name;
+  document.getElementById('note').value = '';
+  document.getElementById('mod').style.display = 'flex';
+}
+
+function closeM() { document.getElementById('mod').style.display = 'none'; }
+function confirmCuisson(c) {
+  cart.push({ d: curDish, c: c, n: document.getElementById('note').value.trim() });
+  renderCart(); closeM();
+}
+function delItem(i) { cart.splice(i, 1); renderCart(); }
+function renderCart() {
+  const el = document.getElementById('list');
+  el.innerHTML = cart.length ? '' : 'Vide';
+  cart.forEach((x, i) => el.innerHTML += `<div class="item"><span>1x <b>${x.d}</b>${x.c ? ' <b>['+x.c+']</b>' : ''}${x.n ? '<br><small><i>Note: '+x.n+'</i></small>' : ''}</span><button type="button" onclick="delItem(${i})" style="background:#e74c3c;color:#fff;border:none;border-radius:4px;padding:5px 9px;font-weight:bold;">X</button></div>`);
+}
+function sendDirect() {
+  if (!cart.length) return alert('Le panier est vide !');
+  const tbl = document.getElementById('tbl').value, now = new Date();
+  const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  if (!historyDB[tbl]) historyDB[tbl] = [];
+  historyDB[tbl].push({ time: time, items: [...cart] });
+  localStorage.setItem('resto_hist', JSON.stringify(historyDB));
+
+  let t = "================================\n      " + tbl.toUpperCase() + "  (" + time + ")\n================================\n\n";
+  cart.forEach(x => {
+    t += "1x " + x.d.toUpperCase() + "\n" + (x.c ? "   >>> " + x.c + " <<<\n" : "") + (x.n ? "   NOTE: " + x.n.toUpperCase() + "\n" : "") + "--------------------------------\n";
+  });
+  window.location.href = "rawbt:" + encodeURIComponent(t + "\n\n");
+  cart = []; renderCart();
+}
+function switchTab(t) {
+  document.getElementById('view-cmd').style.display = t === 'cmd' ? 'block' : 'none';
+  document.getElementById('view-hist').style.display = t === 'hist' ? 'block' : 'none';
+  document.getElementById('t-cmd').className = 'tab-btn' + (t === 'cmd' ? ' active' : '');
+  document.getElementById('t-hist').className = 'tab-btn' + (t === 'hist' ? ' active' : '');
+  if (t === 'hist') renderHist();
+}
+function renderHist() {
+  const cont = document.getElementById('hist-container'), tables = Object.keys(historyDB);
+  if (!tables.length) { cont.innerHTML = '<div class="box">Aucune table en cours</div>'; return; }
+  cont.innerHTML = tables.map(tbl => `<div class="hist-card"><b style="font-size:1.15rem;">${tbl}</b>` + historyDB[tbl].map(b => `<div style="margin-top:6px;font-size:0.9rem;color:#555;"><b>Envoi ${b.time} :</b><ul style="margin:3px 0;padding-left:18px;">` + b.items.map(it => `<li>1x ${it.d} ${it.c ? '['+it.c+']' : ''} ${it.n ? '('+it.n+')' : ''}</li>`).join('') + `</ul></div>`).join('') + `<button class="btn-clear" onclick="clearTable('${tbl}')">Libérer ${tbl}</button></div>`).join('');
+}
+function clearTable(tbl) {
+  if (confirm("Effacer l'historique de " + tbl + " ?")) { delete historyDB[tbl]; localStorage.setItem('resto_hist', JSON.stringify(historyDB)); renderHist(); }
+}
+renderMenu();
+</script>
+</body>
+</html>
