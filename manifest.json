@@ -1,0 +1,15 @@
+{
+  "name": "Commandes Cuisine",
+  "short_name": "Cuisine",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1e3799",
+  "theme_color": "#1e3799",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
